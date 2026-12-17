@@ -20,6 +20,22 @@ Scope is unchanged: learning and simulation, in-app sign-up/sign-in, no AI, no P
 3. **Release identity.** The native release-origin check requires `environment: "production"` and the build commit from `/api/release-contract`. Both came only from `VERCEL_*`. On Cloudflare they come from `RELEASE_ENVIRONMENT` (a plain var) and `RELEASE_COMMIT_SHA` (baked in at build).
 4. `"type": "module"` (added by `vinext init`) was **not** kept: `next.config.js` is CommonJS and the Vercel path must not change. The Vite config is `.mts` instead.
 
+## Local evidence (2026-12-18)
+
+All against the local workerd preview (`npm run start:vinext`), built from commit `e1dfe02` with `RELEASE_COMMIT_SHA` set. Nothing left this machine except reads of public Cloudflare documentation and public DNS.
+
+- `node scripts/cloudflare-local-proof.mjs`: **85 of 85 checks passed** (output in `docs/CLOUDFLARE_LOCAL_PROOF_2026-12-18.txt`).
+  - Every prefix in `proxy.ts` (AI, PRO, subscriptions, crons, storage, deferred APIs) answers 404 with `X-Cliniverse-Release-Gate: apple-v1-deferred`, for GET and POST. `/api/oracle`, `/api/subscriptions/apple/verify`, `/api/cron-pulse` and `/api/cron-nexus` are covered explicitly.
+  - The five preview-only pages answer 404 on the first request. `/api/echo-review-access` and `/api/ecg-review-attempt` are not open, and `/api/reviewer-feature-access` asks for a token (401).
+  - `/api/release-contract`: product and channel correct, `environment: production`, `commit` equal to the build commit, not cacheable. This is what `scripts/verify-native-release-origin.mjs` checks; the script itself only accepts the real `https://www.cliniverseai.com` origin, so it has to be run after cutover.
+  - `/privacy`, `/terms`, `/support` return 200 with the retention decision, no PRO, purchase or AI wording, and the support address. `/privacy.html` redirects to `/privacy`.
+  - `/reset-password` returns 200 with `Referrer-Policy: no-referrer`, `Cache-Control: no-store` and `X-Robots-Tag: noindex`; `/sw.js` is never cached.
+- Browser checks against the Worker preview with a stubbed Supabase (no production calls): sign-in and sign-up forms render; signed-in tabs show no PRO, plan, paywall or AI text; no Cardiology Operations or Nexus entries; no Google or Apple buttons; the Delete account flow stays disabled until exactly `DELETE`, calls `delete-account`, clears storage and returns to the welcome screen; the reset-password page handles an invalid link, the 8-character rule, a mismatch, the success state, removes the tokens from the address bar and signs out all sessions.
+- Static assets, the offline page and the web manifest are served by the assets binding.
+- `next build`, `tsc --noEmit` and the full suite (1053 tests) pass on the shared dependency tree. `npm ci --dry-run` accepts the new lockfile.
+
+**Not exercised locally:** a real sign-up, mail delivery, password recovery or deletion through the Worker (these call Supabase from the browser and are host-independent, but have not been repeated from a Cloudflare origin), real Worker startup time and CPU, custom domains, DNS and TLS, and the Codemagic build.
+
 ## Cost
 
 Source: Cloudflare Workers pricing and limits pages, read 2026-12-18. Check them again before paying.
