@@ -1,6 +1,8 @@
 // Legal and support pages must describe the narrow release only:
 // learning and simulation, sign-in and sign-up, no purchases, no AI, in-app account deletion.
-// Retention periods are an owner decision and must not be invented here.
+// Retention is the owner's decision of 2026-12-17: account, personal and educational data are deleted
+// immediately on account deletion; only limited technical security logs remain, deleted automatically
+// within 30 days. No other duration may appear. Revisit before any PRO/subscription work.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -72,12 +74,26 @@ for (const [name, path] of Object.entries(PAGES)) {
   })
 }
 
-test('privacy and terms carry the new revision date and no invented retention period', () => {
+const LOG_SENTENCE = /security logs[^.]*within 30 days/i
+
+test('privacy and terms carry the new revision date', () => {
   for (const key of ['privacy', 'terms']) {
-    const text = visibleText(PAGES[key])
-    assert.match(text, /Last updated: December 17, 2026/)
-    assert.doesNotMatch(text, /\b\d+\s*(days?|months?|years?)\b/i, `${key} must not state a retention period`)
+    assert.match(visibleText(PAGES[key]), /Last updated: December 17, 2026/)
   }
+})
+
+test('retention: immediate permanent deletion, security logs 30 days, and no other duration', () => {
+  for (const key of ['privacy', 'terms', 'support']) {
+    const text = visibleText(PAGES[key])
+    assert.match(text, /immediate and permanent/i, `${key} must say deletion is immediate and permanent`)
+    assert.match(text, LOG_SENTENCE, `${key} must state the 30-day security log retention`)
+    const rest = text.replace(LOG_SENTENCE, ' ')
+    assert.doesNotMatch(rest, /\b\d+\s*(days?|months?|years?)\b/i, `${key} must not state any other retention period`)
+  }
+  const privacy = visibleText(PAGES.privacy)
+  assert.match(privacy, /sign-in email[^.]*deleted|deleted[^.]*sign-in email/i)
+  assert.match(privacy, /backups[^.]*provider/i, 'privacy must not hide provider backups')
+  assert.doesNotMatch(privacy, /Copies held by our hosting and database providers, for example in backups or logs, are removed on those providers' own schedules/)
 })
 
 test('the deletion wording matches what the app does', () => {

@@ -34,7 +34,7 @@ export default function TermsPage() {
 
         <section style={sectionStyle}>
           <h2 style={{fontSize:18,margin:'0 0 8px'}}>Accounts</h2>
-          <p style={{color:'#cbd5e1',lineHeight:1.7,margin:0}}>You can create an account and sign in with your email address. You are responsible for maintaining the security of your account and for information you submit through it. Do not share passwords, authentication links, or other credentials. Profile information should be accurate and should not be used to falsely represent professional qualifications. You can delete your account at any time in the app: open the Me tab and choose Delete account.</p>
+          <p style={{color:'#cbd5e1',lineHeight:1.7,margin:0}}>You can create an account and sign in with your email address. You are responsible for maintaining the security of your account and for information you submit through it. Do not share passwords, authentication links, or other credentials. Profile information should be accurate and should not be used to falsely represent professional qualifications. You can delete your account at any time in the app: open the Me tab and choose Delete account. Deletion is immediate and permanent and cannot be undone. Limited technical security logs are deleted automatically within 30 days; see the Privacy Policy for details.</p>
         </section>
 
         <section style={sectionStyle}>

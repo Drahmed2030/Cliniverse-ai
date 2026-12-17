@@ -27,7 +27,7 @@ export default function SupportPage() {
             <li>Close and reopen the app.</li>
             <li>Make sure you are using the latest available app version.</li>
             <li>If the app does not launch correctly, include a screenshot or screen recording if possible.</li>
-            <li>To delete your account, open the Me tab and choose Delete account. If that does not work, email us from the address you signed up with.</li>
+            <li>To delete your account, open the Me tab and choose Delete account. Deletion is immediate and permanent, and limited technical security logs are deleted automatically within 30 days. If it does not work, email us from the address you signed up with.</li>
           </ul>
         </section>
 
