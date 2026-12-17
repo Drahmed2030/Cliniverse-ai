@@ -174,7 +174,7 @@ function ReleaseShell({ showEcgReview, caseLibraryPreview, accountInitial }: { s
               <p style={{ color: C.sub, fontSize: '0.875rem' }}>Review-account access. This practice does not certify clinical competence.</p>
             </section>}
             {careWorkspace === null ? (
-              <LearnTracks onOpenWorkspace={openWorkspace} />
+              <LearnTracks onOpenWorkspace={openWorkspace} proWorkspaces={RELEASE_SCOPE.proPurchases} />
             ) : (
               <>
                 <button
@@ -190,7 +190,7 @@ function ReleaseShell({ showEcgReview, caseLibraryPreview, accountInitial }: { s
           </ErrorBoundary>
         )}
         {tab === 'progress' && <ProgressSurface showWardPractice onNavigate={goTab} onOpenWard={() => { setCareWorkspace('ward'); setTab('learn') }} onOpenCodeLab={openCodeLab} />}
-        {tab === 'explore' && <AtlasReleaseCatalog onNavigate={handleAtlasNavigate} />}
+        {tab === 'explore' && <AtlasReleaseCatalog onNavigate={handleAtlasNavigate} proWorkspaces={RELEASE_SCOPE.proPurchases} />}
         {tab === 'me' && <MeHub />}
       </div>
       <ReleaseNav active={tab} onChange={goTab} />

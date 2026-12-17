@@ -51,12 +51,12 @@ export default function DeleteAccountAction() {
       <p>
         This permanently deletes your Cliniverse account and associated learning data. This action cannot be undone.
       </p>
-      <p>
-        Deleting your Cliniverse account does not cancel an App Store subscription.
-        {entitlement?.isPro ? (
-          <> <a href="https://apps.apple.com/account/subscriptions" target="_blank" rel="noopener noreferrer">Manage Apple subscription ↗</a></>
-        ) : null}
-      </p>
+      {entitlement?.isPro ? (
+        <p>
+          Deleting your Cliniverse account does not cancel an App Store subscription.{' '}
+          <a href="https://apps.apple.com/account/subscriptions" target="_blank" rel="noopener noreferrer">Manage Apple subscription ↗</a>
+        </p>
+      ) : null}
       <label className="cv-me-field">
         <span>Type DELETE to confirm</span>
         <input

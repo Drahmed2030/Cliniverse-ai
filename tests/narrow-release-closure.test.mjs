@@ -287,3 +287,40 @@ test('AI demo pages are not served in production', () => {
     assert.match(layout, /VERCEL_ENV !== 'preview'/)
   }
 })
+
+// ── PRO-tier destinations must not be listed while purchases are off ──────────────────────────────
+// Found in the preview pass: Explore showed "Cardiology Operations — PRO", and Learn listed Cardiology
+// Operations and Nexus Learning, which silently dropped the learner into Ward.
+test('PRO-tier workspaces are hidden by default and only shown when the switch is on', () => {
+  const app = read('app/components/ReleaseApp.tsx')
+  const explore = read('app/components/release/AtlasReleaseCatalog.tsx')
+  const learn = read('app/components/release/LearnTracks.tsx')
+  assert.match(explore, /proWorkspaces = false/, 'Explore must default to closed')
+  assert.match(explore, /status !== 'PRO'|status === 'PRO'/, 'Explore must filter on the PRO status')
+  assert.match(learn, /proWorkspaces = false/, 'Learn must default to closed')
+  assert.match(learn, /'cardiology'[\s\S]{0,40}'nexus'|'nexus'[\s\S]{0,40}'cardiology'/, 'Learn must name both PRO-tier workspaces')
+  assert.match(app, /<LearnTracks[^>]*proWorkspaces=\{RELEASE_SCOPE\.proPurchases\}/)
+  assert.match(app, /<AtlasReleaseCatalog[^>]*proWorkspaces=\{RELEASE_SCOPE\.proPurchases\}/)
+})
+
+test('delete-account panel only mentions an App Store subscription for a subscriber', () => {
+  const action = read('app/components/auth/DeleteAccountAction.tsx')
+  const i = action.indexOf('does not cancel an App Store subscription')
+  assert.ok(i > -1)
+  const before = action.slice(Math.max(0, i - 200), i)
+  assert.match(before, /entitlement\?\.isPro/, 'sentence must be inside an isPro condition')
+})
+
+test('rendered: Explore lists no PRO row and no workspace button when closed, and does when open', async () => {
+  const { readFileSync } = await import('node:fs')
+  const src = read('app/components/release/AtlasReleaseCatalog.tsx')
+  // closed by default: the filter keeps only non-PRO rows
+  const rows = [...src.matchAll(/status: '([^']+)'/g)].map(m => m[1])
+  assert.deepEqual(rows, ['Available', 'PRO', 'In review', 'Available'])
+  assert.match(src, /DESTINATIONS\.filter\(item => proWorkspaces \|\| item\.status !== 'PRO'\)/)
+  assert.match(src, /\{destinations\.map\(/)
+  assert.doesNotMatch(src, /\{DESTINATIONS\.map\(/, 'rendering must use the filtered list')
+  const learn = read('app/components/release/LearnTracks.tsx')
+  assert.match(learn, /SYSTEMS\.filter\(e => proWorkspaces \|\| !\(e\.workspace && PRO_WORKSPACES\.includes\(e\.workspace\)\)\)/)
+  assert.match(learn, /entries=\{systems\}/)
+})

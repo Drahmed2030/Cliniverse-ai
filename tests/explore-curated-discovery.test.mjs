@@ -46,7 +46,7 @@ test('every row is one interactive target routed through an existing destination
   for (const row of rows.filter(row => row.href)) assert.ok(existsSync(new URL(`../app${row.href}/page.tsx`, import.meta.url)), `${row.href} route exists`)
   // Rendered: three links and one button, each the whole row; no nested controls, no per-row CTA.
   const destinations = []
-  const tree = nodes(render({ onNavigate: destination => destinations.push(destination) }))
+  const tree = nodes(render({ onNavigate: destination => destinations.push(destination), proWorkspaces: true }))
   const links = tree.filter(n => n.props?.className === 'cv-explore-row' && n.props.href)
   const buttons = tree.filter(n => n.type === 'button')
   assert.deepEqual(links.map(link => link.props.href), ['/labs/clinical-reference', '/labs/resuscitation-hub', '/labs/pathway-replay'])
@@ -160,7 +160,7 @@ test('Explore owns its page heading and support line in the shared header; navig
   assert.match(explore, /<section aria-labelledby="explore-title" data-commercial-surface="explore" data-commercial-explore-surface>/)
   assert.doesNotMatch(exploreSource, /<h1|<h2/)
   // The shell passes no reviewer case-library flag to Explore (the component still supports it, covered below).
-  assert.match(app, /<AtlasReleaseCatalog onNavigate=\{handleAtlasNavigate\} \/>/)
+  assert.match(app, /<AtlasReleaseCatalog onNavigate=\{handleAtlasNavigate\} proWorkspaces=\{RELEASE_SCOPE\.proPurchases\} \/>/)
   const nav = read('app/components/ReleaseNav.tsx')
   assert.deepEqual([...nav.matchAll(/label: '([^']+)'/g)].map(match => match[1]), ['Today', 'Learn', 'Progress', 'Explore', 'Me'])
   assert.doesNotMatch(nav, /Intelligence/)
@@ -186,4 +186,16 @@ test('Explore styling is scoped, token-only and restrained', () => {
   assert.match(exploreCss, /var\(--cv-blue\)/)
   // No grid of feature cards: the list is a single column.
   assert.doesNotMatch(exploreCss, /repeat\(auto-fit|repeat\(\d/)
+})
+
+// ── narrow release: PRO-tier destinations are closed by default ───────────────────────────────
+
+test('closed by default: no PRO row, no workspace button, three links; open shows all four', () => {
+  const closed = nodes(render({ onNavigate: () => {} }))
+  assert.equal(closed.filter(n => n.type === 'button').length, 0)
+  assert.deepEqual(closed.filter(n => n.props?.className === 'cv-explore-row' && n.props.href).map(n => n.props.href), ['/labs/clinical-reference', '/labs/resuscitation-hub', '/labs/pathway-replay'])
+  const closedText = closed.map(n => typeof n === 'string' ? n : '').join(' ') + text(render({ onNavigate: () => {} }))
+  assert.doesNotMatch(closedText, /Cardiology Operations|\bPRO\b/)
+  const open = nodes(render({ onNavigate: () => {}, proWorkspaces: true }))
+  assert.equal(open.filter(n => n.type === 'button').length, 1)
 })

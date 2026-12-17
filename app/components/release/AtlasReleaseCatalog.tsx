@@ -11,6 +11,8 @@ export interface AtlasDestination {
 interface Props {
   onNavigate: (destination: AtlasDestination) => void
   caseLibraryPreview?: boolean
+  /** PRO-tier destinations are listed only when purchases are enabled. Closed by default. */
+  proWorkspaces?: boolean
 }
 
 // Explore is curated discovery: four destinations that do not compete with the core learning journey.
@@ -61,12 +63,13 @@ const DESTINATIONS = [
 
 // Layout and control styling lives in commercial-visual-system.css under [data-commercial-surface="explore"].
 // The page title and support line live in the shared header, so this surface is labelled by that heading.
-export default function AtlasReleaseCatalog({ onNavigate, caseLibraryPreview = false }: Props) {
+export default function AtlasReleaseCatalog({ onNavigate, caseLibraryPreview = false, proWorkspaces = false }: Props) {
+  const destinations = DESTINATIONS.filter(item => proWorkspaces || item.status !== 'PRO')
   return (
     <section aria-labelledby="explore-title" data-commercial-surface="explore" data-commercial-explore-surface>
       {caseLibraryPreview && <WardCaseConnections context="atlas" />}
       <ul className="cv-explore-list" aria-label="Explore destinations">
-        {DESTINATIONS.map(item => {
+        {destinations.map(item => {
           const body = (
             <>
               <span>

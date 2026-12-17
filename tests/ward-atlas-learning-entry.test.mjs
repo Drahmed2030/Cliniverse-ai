@@ -16,7 +16,7 @@ function nodes(n) { return !n || typeof n !== 'object' ? [] : Array.isArray(n) ?
 const Atlas = component('../app/components/release/AtlasReleaseCatalog.tsx', { '../ward/WardCaseConnections': { default: 'WardCaseConnections' } })
 test('Explore keeps the existing destination for its one workspace entry; plan actions live in Me, not Explore', () => {
   const destinations = []
-  const buttons = nodes(Atlas({ onNavigate: d => destinations.push(d) })).filter(n => n.type === 'button')
+  const buttons = nodes(Atlas({ onNavigate: d => destinations.push(d), proWorkspaces: true })).filter(n => n.type === 'button')
   buttons.forEach(n => n.props.onClick())
   assert.deepEqual(destinations.map(d => d.workspace ?? d.tab), ['cardiology'])
 })

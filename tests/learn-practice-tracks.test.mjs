@@ -45,7 +45,7 @@ test('ECG opens the governed ECG workspace and Echo its learner workspace (Learn
     assert.ok(!explore.includes(href), `Explore no longer lists ${href}`)
   }
   assert.match(trackSource, /<button type="button" className="cv-learn-track" onClick=\{\(\)=>entry\.workspace&&onOpenWorkspace\(entry\.workspace\)\}/)
-  assert.match(app, /<LearnTracks onOpenWorkspace=\{openWorkspace\} \/>/)
+  assert.match(app, /<LearnTracks onOpenWorkspace=\{openWorkspace\} proWorkspaces=\{RELEASE_SCOPE\.proPurchases\} \/>/)
   // The reviewer-only ECG account-review route is not a learner track destination.
   assert.doesNotMatch(trackSource, /ecg-account-review|echo-account-review/)
 })
