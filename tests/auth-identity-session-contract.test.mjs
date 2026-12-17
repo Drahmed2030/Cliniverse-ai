@@ -142,7 +142,9 @@ test('reviewer preview access is derived from the verified authenticated email, 
   assert.match(provider, /Access remains denied on failure/)
   const route = read('app/api/reviewer-feature-access/route.ts')
   assert.match(route, /supabase\.auth\.getUser\(token\)/)
-  assert.match(route, /VERCEL_ENV !== 'preview' && process\.env\.VERCEL_ENV !== 'production'/)
+  // The environment now comes from releaseEnvironment() (VERCEL_ENV first, RELEASE_ENVIRONMENT=production as the Cloudflare stand-in).
+  assert.match(route, /environment !== 'preview' && environment !== 'production'/)
+  assert.match(route, /releaseEnvironment\(process\.env\)/)
   assert.match(route, /allowed: false\s*\}, \{ status: 401/)
 })
 

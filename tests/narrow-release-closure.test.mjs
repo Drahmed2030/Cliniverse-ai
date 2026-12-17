@@ -324,3 +324,44 @@ test('rendered: Explore lists no PRO row and no workspace button when closed, an
   assert.match(learn, /SYSTEMS\.filter\(e => proWorkspaces \|\| !\(e\.workspace && PRO_WORKSPACES\.includes\(e\.workspace\)\)\)/)
   assert.match(learn, /entries=\{systems\}/)
 })
+
+// ── preview-only pages are refused by proxy.ts BEFORE rendering ────────────────────────────────
+// Found on the Cloudflare/vinext preview: a notFound() thrown in a layout under the root loading boundary
+// answered 200 with a loading shell on the first request (404 only once cached). Next.js answers 404.
+// The proxy now returns a real 404 for these paths unless the environment is preview or development.
+const PREVIEW_ONLY_PAGES = ['/neuraops-demo', '/neuraops-demo-en', '/labs/paywall-preview', '/labs/echo-account-review', '/labs/ecg-account-review']
+
+test('SERVER: proxy.ts answers a real 404 for preview-only pages unless preview/development', async () => {
+  const { mkdtempSync, writeFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { pathToFileURL } = await import('node:url')
+  const src = read('proxy.ts')
+    .replace(/import type \{ NextRequest \} from 'next\/server'\n/, 'type NextRequest = { nextUrl: { pathname: string } }\n')
+    .replace(/import \{ NextResponse \} from 'next\/server'\n/, "const NextResponse = { json: (b: unknown, i?: ResponseInit) => Response.json(b, i), next: () => new Response(null, { status: 200 }) }\n")
+  const dir = mkdtempSync(join(tmpdir(), 'cv-proxy-pages-'))
+  writeFileSync(join(dir, 'proxy.ts'), src)
+  const { proxy, config } = await import(pathToFileURL(join(dir, 'proxy.ts')).href)
+  const saved = { v: process.env.VERCEL_ENV, n: process.env.NODE_ENV }
+  const setEnv = (v, n) => { if (v === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = v; process.env.NODE_ENV = n }
+  try {
+    for (const [v, n, label] of [[undefined, 'production', 'no VERCEL_ENV (Cloudflare)'], ['production', 'production', 'Vercel production']]) {
+      setEnv(v, n)
+      for (const page of PREVIEW_ONLY_PAGES) for (const path of [page, `${page}/x`]) {
+        const res = proxy({ nextUrl: { pathname: path } })
+        assert.equal(res.status, 404, `${path} must be 404 on ${label}`)
+        assert.equal(res.headers.get('x-cliniverse-release-gate'), 'preview-only')
+        assert.equal(res.headers.get('cache-control'), 'no-store, max-age=0')
+      }
+    }
+    setEnv('preview', 'production')
+    for (const page of PREVIEW_ONLY_PAGES) assert.equal(proxy({ nextUrl: { pathname: page } }).status, 200, `${page} is reachable on a Vercel preview`)
+    setEnv(undefined, 'development')
+    for (const page of PREVIEW_ONLY_PAGES) assert.equal(proxy({ nextUrl: { pathname: page } }).status, 200, `${page} is reachable in development`)
+    setEnv(undefined, 'production')
+    assert.equal(proxy({ nextUrl: { pathname: '/neuraops-demoX' } }).status, 200, 'prefix match respects path boundaries')
+    assert.equal(proxy({ nextUrl: { pathname: '/privacy' } }).status, 200)
+  } finally { setEnv(saved.v, saved.n ?? 'test') }
+  const matchers = [].concat(config.matcher)
+  for (const page of PREVIEW_ONLY_PAGES) assert.ok(matchers.some(m => m === `${page}/:path*`), `matcher must include ${page}`)
+  assert.ok(matchers.includes('/api/:path*'))
+})

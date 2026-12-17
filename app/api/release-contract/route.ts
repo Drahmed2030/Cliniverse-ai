@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { releaseCommit, releaseEnvironment } from '../../lib/releaseEnvironment'
 
 export const dynamic = 'force-dynamic'
 
@@ -7,8 +8,8 @@ export function GET() {
     {
       product: 'Cliniverse AI',
       channel: 'apple-v1',
-      commit: process.env.VERCEL_GIT_COMMIT_SHA ?? null,
-      environment: process.env.VERCEL_ENV ?? null,
+      commit: releaseCommit(process.env),
+      environment: releaseEnvironment(process.env),
     },
     {
       headers: {

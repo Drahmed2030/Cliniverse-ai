@@ -1,0 +1,91 @@
+# Local proof output, 2026-12-18
+# Built from commit e1dfe02b55cded688dab45cf9b101059f1968e31 with RELEASE_COMMIT_SHA set, served by the local workerd preview (npm run start:vinext).
+# Command: node scripts/cloudflare-local-proof.mjs http://localhost:4180 <commit>
+
+PASS  proxy list covers /api/oracle
+PASS  proxy list covers /api/subscriptions/apple/verify
+PASS  proxy list covers /api/cron-pulse
+PASS  proxy list covers /api/cron-nexus
+PASS  GET /api/analyze-doc closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/analyze-doc closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/cache closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/cache closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/cron-nexus closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/cron-nexus closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/cron-pulse closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/cron-pulse closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/cron-case closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/cron-case closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/cron-pubmed closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/cron-pubmed closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/exam closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/exam closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/generate-case closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/generate-case closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/ingest closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/ingest closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/intelligence closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/intelligence closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/knowledge-graph closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/knowledge-graph closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/life-insight closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/life-insight closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/medfeed closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/medfeed closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/medical-ai closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/medical-ai closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/monitor closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/monitor closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/mood closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/mood closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/neuraops closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/neuraops closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/oracle closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/oracle closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/storage closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/storage closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/subscriptions closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/subscriptions closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/symptom-check closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/symptom-check closed  [404 gate=apple-v1-deferred]
+PASS  GET /api/tts closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/tts closed  [404 gate=apple-v1-deferred]
+PASS  POST /api/oracle/anything closed  [404]
+PASS  POST /api/subscriptions/apple/verify closed  [404]
+PASS  POST /api/cron-pulse closed  [404]
+PASS  POST /api/cron-nexus closed  [404]
+PASS  page /labs/paywall-preview is 404  [404]
+PASS  page /neuraops-demo is 404  [404]
+PASS  page /neuraops-demo-en is 404  [404]
+PASS  page /labs/echo-account-review is 404  [404]
+PASS  page /labs/ecg-account-review is 404  [404]
+PASS  /api/echo-review-access is not open  [404]
+PASS  /api/ecg-review-attempt is not open  [403]
+PASS  reviewer access needs a token (same as Vercel production)  [401]
+PASS  /api/release-contract 200  [200]
+PASS  contract product and channel  [["Cliniverse AI","apple-v1"]]
+PASS  contract environment is production  [production]
+PASS  contract commit is a full SHA
+PASS  contract commit equals the build commit  [e1dfe02b55cded688dab45cf9b101059f1968e31 vs e1dfe02b55cded688dab45cf9b101059f1968e31]
+PASS  contract is not cacheable
+PASS  /privacy 200  [200]
+PASS  /privacy has no PRO/purchase/AI wording
+PASS  /privacy states the retention decision
+PASS  /terms 200  [200]
+PASS  /terms has no PRO/purchase/AI wording
+PASS  /terms states the retention decision
+PASS  /support 200  [200]
+PASS  /support has no PRO/purchase/AI wording
+PASS  /support states the retention decision
+PASS  /support shows the support address
+PASS  /privacy.html redirects to /privacy  [308 /privacy]
+PASS  /reset-password 200  [200]
+PASS  reset-password: Referrer-Policy no-referrer  [no-referrer]
+PASS  reset-password: Cache-Control no-store  [no-store, max-age=0]
+PASS  reset-password: X-Robots-Tag noindex
+PASS  reset-password page renders
+PASS  / (sign-in shell) 200  [200]
+PASS  /sw.js is never cached by the browser  [200 no-cache, no-store, must-revalidate]
+PASS  native offline recovery page served  [200]
+
+ALL CHECKS PASSED
