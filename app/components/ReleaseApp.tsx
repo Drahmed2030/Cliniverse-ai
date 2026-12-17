@@ -15,6 +15,7 @@ import type { AtlasDestination } from './release/AtlasReleaseCatalog'
 import type { CareWorkspace } from './ward'
 import AuthGate from './auth/AuthGate'
 import OnboardingScreens from './release/OnboardingScreens'
+import { RELEASE_SCOPE } from '../lib/releaseScope'
 import SubscriptionPurchaseProvider, { useCliniverseSubscription } from './release/SubscriptionPurchaseProvider'
 import {
   NATIVE_SAFE_AREA_BOTTOM,
@@ -98,7 +99,7 @@ function OnboardingOrShell(props: { showEcgReview: boolean; caseLibraryPreview: 
   }
 
   if (showOnboarding === null) return null
-  if (showOnboarding) return <OnboardingScreens onComplete={complete} />
+  if (showOnboarding) return <OnboardingScreens onComplete={complete} proOptions={RELEASE_SCOPE.proPurchases} />
   return <ReleaseShell {...props} />
 }
 

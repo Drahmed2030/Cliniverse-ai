@@ -28,9 +28,11 @@ const TOTAL_STEPS = 2
 
 interface Props {
   onComplete: (startTrial: boolean) => void
+  /** Shows the PRO plan button. Closed by default; ReleaseApp passes RELEASE_SCOPE.proPurchases. */
+  proOptions?: boolean
 }
 
-export default function OnboardingScreens({ onComplete }: Props) {
+export default function OnboardingScreens({ onComplete, proOptions = false }: Props) {
   const appearance = useAppearance()
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState<'none' | 'forward' | 'back'>('none')
@@ -124,7 +126,7 @@ export default function OnboardingScreens({ onComplete }: Props) {
           ) : (
             <>
               <button type="button" className="cv-onboarding-cta" onClick={enter}>Enter Cliniverse</button>
-              <button type="button" className="cv-onboarding-secondary" onClick={openPlan}>See Cliniverse PRO options</button>
+              {proOptions ? <button type="button" className="cv-onboarding-secondary" onClick={openPlan}>See Cliniverse PRO options</button> : null}
             </>
           )}
           <div role="group" aria-label={`Step ${step + 1} of ${TOTAL_STEPS}`} className="cv-onboarding-progress">

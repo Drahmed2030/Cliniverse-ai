@@ -5,6 +5,7 @@ import { UserRound } from 'lucide-react'
 import { getCurrentUser } from '../../lib/identity'
 import { getOwnProfile, updateOwnProfile } from '../../lib/profile'
 import { useCliniverseSubscription } from './SubscriptionPurchaseProvider'
+import { RELEASE_SCOPE } from '../../lib/releaseScope'
 
 // Identity and plan for Me. Layout and control styling lives in commercial-visual-system.css under
 // [data-commercial-surface="me"]. Session actions and preferences are composed by MeHub.
@@ -106,6 +107,7 @@ export default function MeAccountSummary() {
         </details>
       ) : null}
 
+      {RELEASE_SCOPE.proPurchases ? (
       <section className="cv-me-group" aria-labelledby="plan-account-title">
         <h2 id="plan-account-title" className="cv-me-group-title">Plan</h2>
         <ul className="cv-me-list">
@@ -145,6 +147,7 @@ export default function MeAccountSummary() {
         <p className="cv-me-note">View available plans or restore an existing purchase in the iOS app.</p>
         {storeMessage ? <div role="status" aria-live="polite" className="cv-me-note">{storeMessage}</div> : null}
       </section>
+      ) : null}
     </>
   )
 }

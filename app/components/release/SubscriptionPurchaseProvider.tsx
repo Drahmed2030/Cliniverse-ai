@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import PaywallScreen from '../PaywallScreen'
+import { RELEASE_SCOPE } from '../../lib/releaseScope'
 import { supabase } from '../../supabase'
 import { completeStoreKitPurchase } from '../../lib/apple-purchase-verification-client'
 import { createCapacitorStoreKitController } from '../../lib/capacitor-storekit-controller'
@@ -38,15 +39,17 @@ const SubscriptionContext = createContext<SubscriptionContextValue | null>(null)
 export default function SubscriptionPurchaseProvider({ children }: { children: ReactNode }) {
   const storeKit = useMemo(() => createCapacitorStoreKitController(), [])
   const [entitlement, setEntitlement] = useState<CliniverseEntitlement | null>(null)
-  const [entitlementLoading, setEntitlementLoading] = useState(true)
+  const [entitlementLoading, setEntitlementLoading] = useState<boolean>(RELEASE_SCOPE.proPurchases)
   const [catalog, setCatalog] = useState<StoreCatalog | null>(null)
-  const [catalogLoading, setCatalogLoading] = useState(true)
+  const [catalogLoading, setCatalogLoading] = useState<boolean>(RELEASE_SCOPE.proPurchases)
   const [storeBusy, setStoreBusy] = useState(false)
   const [storeMessage, setStoreMessage] = useState('')
   const [paywallOpen, setPaywallOpen] = useState(false)
 
   const [reviewerAccess, setReviewerAccess] = useState(false)
   useEffect(() => {
+    // Narrow release: no reviewer-granted PRO either. Nothing to check.
+    if (!RELEASE_SCOPE.proPurchases) return
     let generation = 0
     let active = true
     const check = async () => {
@@ -83,6 +86,7 @@ export default function SubscriptionPurchaseProvider({ children }: { children: R
   }, [storeKit])
 
   useEffect(() => {
+    if (!RELEASE_SCOPE.proPurchases) return
     let active = true
 
     Promise.all([getOwnEntitlement(), storeKit.loadCatalog()])
@@ -106,6 +110,7 @@ export default function SubscriptionPurchaseProvider({ children }: { children: R
 
   const openPaywall = useCallback(() => {
     setPaywallOpen(true)
+    if (!RELEASE_SCOPE.proPurchases) return // shows the plain notice below; no StoreKit call
     setStoreMessage('')
     void loadCatalog().then(nextCatalog => {
       if (catalogProducts(nextCatalog).length === 0) {
@@ -195,7 +200,7 @@ export default function SubscriptionPurchaseProvider({ children }: { children: R
 
   const contextValue = useMemo<SubscriptionContextValue>(() => ({
     reviewerAccess,
-    canAccessPremium: Boolean(entitlement?.isPro) || reviewerAccess,
+    canAccessPremium: RELEASE_SCOPE.proPurchases && (Boolean(entitlement?.isPro) || reviewerAccess),
     entitlement,
     entitlementLoading,
     products,
@@ -219,7 +224,16 @@ export default function SubscriptionPurchaseProvider({ children }: { children: R
   return (
     <SubscriptionContext.Provider value={contextValue}>
       {children}
-      {paywallOpen ? (
+      {!RELEASE_SCOPE.proPurchases && paywallOpen ? (
+        <div role="dialog" aria-modal="true" aria-labelledby="cv-scope-notice-title" style={{ position: 'fixed', inset: 0, zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)', padding: 24 }}>
+          <div style={{ background: 'var(--cv-surface, #fff)', color: 'var(--cv-text, #111)', borderRadius: 16, padding: 24, maxWidth: 360 }}>
+            <h2 id="cv-scope-notice-title" style={{ fontSize: 18, margin: '0 0 8px' }}>Not available in this version</h2>
+            <p style={{ margin: '0 0 16px', fontSize: 15 }}>This content is not part of this version of Cliniverse AI.</p>
+            <button type="button" autoFocus onClick={() => setPaywallOpen(false)} style={{ minHeight: 44, padding: '0 20px' }}>Close</button>
+          </div>
+        </div>
+      ) : null}
+      {RELEASE_SCOPE.proPurchases && paywallOpen ? (
         <PaywallScreen
           onClose={() => { if (!storeBusy) setPaywallOpen(false) }}
           onSubscribe={subscribe}
