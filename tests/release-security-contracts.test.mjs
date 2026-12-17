@@ -71,10 +71,12 @@ test('Apple v1 blocks deferred server APIs before route execution', () => {
   for (const allowed of [
     '/api/release-contract',
     '/api/ward/case-evidence',
-    '/api/cron-pulse',
-    '/api/cron-nexus',
   ]) {
     assert.equal(source.includes(`'${allowed}'`), false)
+  }
+  // Narrow release (2026-12-17): AI cron, PRO cron and the purchase verify route are closed too.
+  for (const closed of ['/api/cron-pulse', '/api/cron-nexus', '/api/subscriptions']) {
+    assert.equal(source.includes(`'${closed}'`), true)
   }
 })
 

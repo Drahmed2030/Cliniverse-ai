@@ -23,11 +23,15 @@ const SYSTEMS: Entry[] = [
   { id:'nexus', verb:'COLLABORATE', title:'Nexus Learning', description:'Practise a four-role cardiovascular huddle.', accent:'var(--cv-violet)', workspace:'nexus' },
 ]
 
-export default function LearnTracks({ onOpenWorkspace }: { onOpenWorkspace:(workspace:Workspace)=>void }) {
+// PRO-tier workspaces: listed only when purchases are enabled; otherwise they would silently open Ward.
+const PRO_WORKSPACES: Workspace[] = ['cardiology', 'nexus']
+
+export default function LearnTracks({ onOpenWorkspace, proWorkspaces = false }: { onOpenWorkspace:(workspace:Workspace)=>void; proWorkspaces?: boolean }) {
+  const systems = SYSTEMS.filter(e => proWorkspaces || !(e.workspace && PRO_WORKSPACES.includes(e.workspace)))
   return <div data-commercial-surface="learn" data-commercial-learn-surface>
     <TrackGroup title="Core practice" description="Interpret signals, observe media and make decisions." entries={CORE} onOpenWorkspace={onOpenWorkspace}/>
     <TrackGroup title="Advanced practice" description="Build depth through simulation, curriculum and replay." entries={ADVANCED} onOpenWorkspace={onOpenWorkspace}/>
-    <TrackGroup title="Clinical systems" description="Reference and operational practice when you need the wider context." entries={SYSTEMS} onOpenWorkspace={onOpenWorkspace}/>
+    <TrackGroup title="Clinical systems" description="Reference and operational practice when you need the wider context." entries={systems} onOpenWorkspace={onOpenWorkspace}/>
   </div>
 }
 function TrackGroup({title,description,entries,onOpenWorkspace}:{title:string;description:string;entries:Entry[];onOpenWorkspace:(workspace:Workspace)=>void}) {

@@ -1,0 +1,26 @@
+
+== PHASE 1a: replica fidelity against production catalog
+  tables 57, policy counts and anon-select privileges compared to production
+
+== PHASE 1b: exposure exists before the migration (anon key, no sign-in)
+  anon on cm_patients: {"canRead":true,"canInsert":true,"canUpdate":true,"canDelete":true}
+  anon on mood_logs: {"canRead":true,"canInsert":true,"canUpdate":true,"canDelete":true}
+  anon on logbook_entries: {"canRead":true,"canInsert":true,"canUpdate":true,"canDelete":true}
+  anon on device_settings: {"canRead":true,"canInsert":true,"canUpdate":true,"canDelete":true}
+  anon on generated_cases: {"canRead":true,"canInsert":true,"canUpdate":true,"canDelete":true}
+  anon on lectures: {"canRead":true,"canInsert":true,"canUpdate":true,"canDelete":false}
+
+== PHASE 2: apply migrations
+  applied supabase/drafts/rls_isolation_reconciled_v1.sql
+  applied supabase/drafts/rls_legacy_lockdown_v1.sql
+  applied supabase/drafts/account_deletion_service_grant_v1.sql
+
+== PHASE 3a: 44 legacy tables closed to anon and to a signed-in learner
+
+== PHASE 3b: knowledge graph is read-only for signed-in users, closed to anon
+
+== PHASE 3c: what the narrow release needs still works
+
+== PHASE 3d: server paths (service_role) still work, including account deletion cleanup
+
+RESULT: 283/283 checks passed, 0 failed

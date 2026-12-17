@@ -15,7 +15,7 @@ function text(n) { return typeof n === 'string' ? n : Array.isArray(n) ? n.map(t
 
 test('Explore v2 no longer lists Code Lab, and its only workspace entry opens Cardiology Operations without requesting a plan', () => {
   const destinations = []
-  const tree = exports.default({ onNavigate: next => destinations.push(JSON.parse(JSON.stringify(next))) })
+  const tree = exports.default({ onNavigate: next => destinations.push(JSON.parse(JSON.stringify(next))), proWorkspaces: true })
   assert.equal(nodes(tree).some(n => /Code Lab/.test(text(n))), false)
   nodes(tree).filter(n => n.type === 'button').forEach(n => n.props.onClick())
   assert.deepEqual(destinations, [{ tab: 'care', workspace: 'cardiology' }])

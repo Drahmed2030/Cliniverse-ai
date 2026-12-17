@@ -174,6 +174,6 @@ test('client-side entitlement authority (app/supabase.ts legacy helpers) stays u
 
 test('entitlement authority reaching the release shell resolves only from the server-verified subscription record or reviewer check, never a client flag', () => {
   const provider = read('app/components/release/SubscriptionPurchaseProvider.tsx')
-  assert.match(provider, /canAccessPremium:\s*Boolean\(entitlement\?\.isPro\)\s*\|\|\s*reviewerAccess/)
+  assert.match(provider, /canAccessPremium:\s*RELEASE_SCOPE\.proPurchases\s*&&\s*\(Boolean\(entitlement\?\.isPro\)\s*\|\|\s*reviewerAccess\)/)
   assert.match(provider, /const nextEntitlement = await getOwnEntitlement\(\)/)
 })

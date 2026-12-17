@@ -26,7 +26,7 @@ test('approved privacy manifest is authoritative outside regenerated ios directo
   assert.match(manifest, /NSPrivacyCollectedDataTypeName/)
   assert.match(manifest, /<key>NSPrivacyTracking<\/key>\s*<false\/>/)
   assert.equal(manifest.includes('NSPrivacyCollectedDataTypeHealth'), false)
-  assert.match(manifest, /NSPrivacyCollectedDataTypePurchaseHistory/)
+  assert.equal(manifest.includes('NSPrivacyCollectedDataTypePurchaseHistory'), false, 'narrow release collects no purchase history')
   assert.equal(manifest.includes('NSPrivacyCollectedDataTypeCoarseLocation'), false)
   assert.equal(manifest.includes('NSPrivacyCollectedDataTypeOtherDataTypes'), false)
   assert.equal(manifest.includes('NSPrivacyCollectedDataTypeProductInteraction'), false)
@@ -45,7 +45,7 @@ test('final IPA verification requires privacy manifest and deterministic package
   assert.match(verify, /APP_PATH\/PrivacyInfo\.xcprivacy/)
   assert.match(verify, /EXPECTED_PRIVACY_TYPES/)
   assert.match(verify, /NSPrivacyCollectedDataTypeOtherDiagnosticData/)
-  assert.match(verify, /NSPrivacyCollectedDataTypePurchaseHistory/)
+  assert.doesNotMatch(verify, /NSPrivacyCollectedDataTypePurchaseHistory/)
   assert.match(verify, /signed app privacy data types do not match the RC1 contract/)
   assert.match(verify, /public\/native-offline\.html/)
   assert.match(verify, /NSHealthShareUsageDescription/)
@@ -66,25 +66,16 @@ test('generated app and dependencies require iOS 15 before packaging', () => {
   assert.match(configurator, /generated Podfile does not declare an iOS platform/)
 })
 
-test('native StoreKit bridge is compiled, registered and verified against the live Apple product', () => {
+test('narrow release: the StoreKit bridge is neither compiled nor registered, and the verifier forbids it', () => {
+  // The positive version of this contract returns with a deliberate PRO release. Closure is proven in
+  // tests/narrow-release-native.test.mjs, which also runs the verifier against a synthetic IPA.
   const workflow = read('codemagic.yaml')
   const delegate = read('native/ios/AppDelegate.swift')
-  const plugin = read('native/ios/CliniverseStoreKitPlugin.swift')
-  const installer = read('scripts/install-ios-storekit-plugin.rb')
   const verify = read('scripts/verify-ios-ipa.sh')
-
-  assert.match(delegate, /registerPluginInstance\(CliniverseStoreKitPlugin\(\)\)/)
-  assert.match(plugin, /CAPPlugin, CAPBridgedPlugin/)
-  assert.match(plugin, /com\.cliniverse\.ai\.pro\.monthly/)
-  assert.match(plugin, /Product\.products/)
-  assert.match(plugin, /product\.purchase\(\)/)
-  assert.match(plugin, /Transaction\.currentEntitlements/)
-  assert.match(plugin, /AppStore\.sync\(\)/)
-  assert.match(plugin, /Transaction\.unfinished/)
-  assert.match(installer, /source_build_phase\.add_file_reference/)
-  assert.match(workflow, /ruby scripts\/install-ios-storekit-plugin\.rb/)
-  assert.match(verify, /compiled StoreKit bridge/)
-  assert.match(verify, /com\.cliniverse\.ai\.pro\.monthly/)
+  assert.doesNotMatch(delegate, /CliniverseStoreKitPlugin/)
+  assert.doesNotMatch(workflow, /install-ios-storekit-plugin/)
+  assert.match(verify, /purchase bridge \(CliniverseStoreKit\) is present/)
+  assert.match(verify, /PRO product ID is present/)
 })
 
 test('public release artwork uses the canonical Cliniverse domain', () => {

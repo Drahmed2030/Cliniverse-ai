@@ -6,6 +6,8 @@ import { NextResponse } from 'next/server'
 const DEFERRED_API_PREFIXES = [
   '/api/analyze-doc',
   '/api/cache',
+  '/api/cron-nexus',
+  '/api/cron-pulse',
   '/api/cron-case',
   '/api/cron-pubmed',
   '/api/exam',
@@ -21,6 +23,7 @@ const DEFERRED_API_PREFIXES = [
   '/api/neuraops',
   '/api/oracle',
   '/api/storage',
+  '/api/subscriptions',
   '/api/symptom-check',
   '/api/tts',
 ] as const

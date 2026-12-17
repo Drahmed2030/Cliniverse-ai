@@ -144,10 +144,3 @@ export async function saveMcqAnswer(userId: string, mcqId: string, correct: bool
     })
   return { data, error }
 }
-
-// ── LEMON SQUEEZY CHECKOUT ──
-export const LEMON_LINKS = {
-  pro_monthly:  'https://cliniverse.lemonsqueezy.com/checkout/buy/pro-monthly',
-  pro_yearly:   'https://cliniverse.lemonsqueezy.com/checkout/buy/pro-yearly',
-  institution:  'https://cliniverse.lemonsqueezy.com/checkout/buy/institution',
-}

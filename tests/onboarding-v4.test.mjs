@@ -17,7 +17,7 @@ const css = raw.slice(raw.indexOf('const CSS = `'))
 
 // ── a minimal hook runtime, so the component's own step logic runs (no DOM, no network) ──
 
-function mount(onComplete) {
+function mount(onComplete, proOptions = true) {
   const code = ts.transpileModule(raw, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText
   const slots = [], deps = []
   let focusCalls = 0
@@ -51,7 +51,7 @@ function mount(onComplete) {
   function render() {
     index = 0
     pending = []
-    tree = exports.default({ onComplete })
+    tree = exports.default({ onComplete, proOptions })
     // Emulate React attaching the heading ref on commit, then run this render's effects.
     const heading = nodes(tree).find(n => n.type === 'h1')
     if (heading?.props.ref) heading.props.ref.current = { focus: () => { focusCalls++ } }
@@ -131,7 +131,7 @@ test('completion persistence, deep-link bypass and the paywall hand-off still li
   assert.match(app, /setShowOnboarding\(!hasSeen && !hasDeepLink\)/)
   assert.match(app, /function complete\(startTrial: boolean\) \{\s*try \{ localStorage\.setItem\(ONBOARDING_SEEN_KEY, 'true'\) \} catch/)
   assert.match(app, /setShowOnboarding\(false\)\s*if \(startTrial\) openPaywall\(\)/)
-  assert.match(app, /if \(showOnboarding\) return <OnboardingScreens onComplete=\{complete\} \/>/)
+  assert.match(app, /if \(showOnboarding\) return <OnboardingScreens onComplete=\{complete\} proOptions=\{RELEASE_SCOPE\.proPurchases\} \/>/)
   assert.match(read('app/labs/onboarding-preview/page.tsx'), /<OnboardingScreens onComplete=\{\(\) => \{\}\} \/>/)
 })
 
@@ -209,4 +209,12 @@ test('onboarding does not offer ECG while learner ECG is held', () => {
   const source = stripComments(raw)
   const rest = source.split('ECG practice is being prepared').join('')
   assert.doesNotMatch(rest, /\bECG\b|tracing/i)
+})
+
+test('narrow release: with PRO closed (the default) the ready step offers only Enter and Back', () => {
+  const calls = []
+  const view = mount(value => calls.push(value), false)
+  button(view.tree(), 'Continue').props.onClick()
+  assert.deepEqual(labels(view.tree()), ['Back', 'Enter Cliniverse'])
+  assert.doesNotMatch(text(view.tree()), /PRO/)
 })

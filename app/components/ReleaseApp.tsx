@@ -15,6 +15,7 @@ import type { AtlasDestination } from './release/AtlasReleaseCatalog'
 import type { CareWorkspace } from './ward'
 import AuthGate from './auth/AuthGate'
 import OnboardingScreens from './release/OnboardingScreens'
+import { RELEASE_SCOPE } from '../lib/releaseScope'
 import SubscriptionPurchaseProvider, { useCliniverseSubscription } from './release/SubscriptionPurchaseProvider'
 import {
   NATIVE_SAFE_AREA_BOTTOM,
@@ -98,7 +99,7 @@ function OnboardingOrShell(props: { showEcgReview: boolean; caseLibraryPreview: 
   }
 
   if (showOnboarding === null) return null
-  if (showOnboarding) return <OnboardingScreens onComplete={complete} />
+  if (showOnboarding) return <OnboardingScreens onComplete={complete} proOptions={RELEASE_SCOPE.proPurchases} />
   return <ReleaseShell {...props} />
 }
 
@@ -173,7 +174,7 @@ function ReleaseShell({ showEcgReview, caseLibraryPreview, accountInitial }: { s
               <p style={{ color: C.sub, fontSize: '0.875rem' }}>Review-account access. This practice does not certify clinical competence.</p>
             </section>}
             {careWorkspace === null ? (
-              <LearnTracks onOpenWorkspace={openWorkspace} />
+              <LearnTracks onOpenWorkspace={openWorkspace} proWorkspaces={RELEASE_SCOPE.proPurchases} />
             ) : (
               <>
                 <button
@@ -189,7 +190,7 @@ function ReleaseShell({ showEcgReview, caseLibraryPreview, accountInitial }: { s
           </ErrorBoundary>
         )}
         {tab === 'progress' && <ProgressSurface showWardPractice onNavigate={goTab} onOpenWard={() => { setCareWorkspace('ward'); setTab('learn') }} onOpenCodeLab={openCodeLab} />}
-        {tab === 'explore' && <AtlasReleaseCatalog onNavigate={handleAtlasNavigate} />}
+        {tab === 'explore' && <AtlasReleaseCatalog onNavigate={handleAtlasNavigate} proWorkspaces={RELEASE_SCOPE.proPurchases} />}
         {tab === 'me' && <MeHub />}
       </div>
       <ReleaseNav active={tab} onChange={goTab} />
