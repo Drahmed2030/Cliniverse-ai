@@ -36,6 +36,10 @@ All against the local workerd preview (`npm run start:vinext`), built from commi
 
 **Not exercised locally:** a real sign-up, mail delivery, password recovery or deletion through the Worker (these call Supabase from the browser and are host-independent, but have not been repeated from a Cloudflare origin), real Worker startup time and CPU, custom domains, DNS and TLS, and the Codemagic build.
 
+## Known local gotcha
+
+`npm run build:vinext` overwrites the generated `.next/types/routes.d.ts`, so `npx tsc --noEmit` fails in that working copy until `npm run build` (`next build`) regenerates it. A fresh checkout, the Vercel build and the Codemagic build do not have this problem. Order for a full local check: `npm run build`, then `npx tsc --noEmit`, then (optionally) `npm run build:vinext` and the proof.
+
 ## Cost
 
 Source: Cloudflare Workers pricing and limits pages, read 2026-12-18. Check them again before paying.
