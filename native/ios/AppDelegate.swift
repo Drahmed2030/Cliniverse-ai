@@ -306,7 +306,6 @@ final class CliniverseBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         webView?.scrollView.contentInsetAdjustmentBehavior = .never
-        bridge?.registerPluginInstance(CliniverseStoreKitPlugin())
         installLaunchOverlay()
         observeInitialNavigation()
         installLayoutDiagnostics()

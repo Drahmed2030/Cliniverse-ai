@@ -45,13 +45,15 @@ if ! grep -R -a -q 'CliniverseBridgeViewController' "$APP_PATH"; then
   exit 2
 fi
 
-if ! grep -R -a -q 'CliniverseStoreKit' "$APP_PATH"; then
-  echo "HOLD: compiled StoreKit bridge is not referenced by the app bundle"
+# Narrow release (learning and simulation only): the signed artifact must contain NO purchase bridge
+# and NO PRO product ID. A future PRO release restores the positive checks deliberately, not by accident.
+if grep -R -a -q 'CliniverseStoreKit' "$APP_PATH"; then
+  echo "HOLD: purchase bridge (CliniverseStoreKit) is present in the narrow-release app bundle"
   exit 2
 fi
 
-if ! grep -R -a -q 'com.cliniverse.ai.pro.monthly' "$APP_PATH"; then
-  echo "HOLD: live App Store product ID is missing from the signed artifact"
+if grep -R -a -q 'com\.cliniverse\.ai\.pro' "$APP_PATH"; then
+  echo "HOLD: PRO product ID is present in the narrow-release app bundle"
   exit 2
 fi
 
@@ -65,7 +67,7 @@ PRIVACY_MANIFEST="$APP_PATH/PrivacyInfo.xcprivacy"
 plutil -lint "$PRIVACY_MANIFEST"
 
 # Fail closed if the signed artifact drifts from the App Store privacy answers
-# approved for RC1. Dependency manifests are inspected separately by Xcode;
+# approved for the narrow release (no purchases). Dependency manifests are inspected separately by Xcode;
 # this contract applies to the app target's own manifest.
 ACTUAL_PRIVACY_TYPES=""
 PRIVACY_INDEX=0
@@ -78,7 +80,6 @@ EXPECTED_PRIVACY_TYPES="$(printf '%s\n' \
   NSPrivacyCollectedDataTypeEmailAddress \
   NSPrivacyCollectedDataTypeName \
   NSPrivacyCollectedDataTypeOtherDiagnosticData \
-  NSPrivacyCollectedDataTypePurchaseHistory \
   NSPrivacyCollectedDataTypeUserID | sort)"
 [ "$ACTUAL_PRIVACY_TYPES" = "$EXPECTED_PRIVACY_TYPES" ] || {
   echo "HOLD: signed app privacy data types do not match the RC1 contract"

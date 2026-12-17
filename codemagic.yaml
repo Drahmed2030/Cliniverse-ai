@@ -35,12 +35,13 @@ workflows:
           node scripts/configure-ios-launch-guard.mjs
           grep -q 'CliniverseBridgeViewController' ios/App/App/AppDelegate.swift
           grep -q 'customClass="CliniverseBridgeViewController"' ios/App/App/Base.lproj/Main.storyboard
-      - name: Install native StoreKit bridge
+      - name: Assert no purchase bridge
         script: |
-          ruby scripts/install-ios-storekit-plugin.rb
-          grep -q 'registerPluginInstance(CliniverseStoreKitPlugin())' ios/App/App/AppDelegate.swift
-          grep -q 'com.cliniverse.ai.pro.monthly' ios/App/App/CliniverseStoreKitPlugin.swift
-          grep -q 'CliniverseStoreKitPlugin.swift in Sources' ios/App/App.xcodeproj/project.pbxproj
+          # Narrow release: learning and simulation only. No StoreKit bridge, no product ID.
+          # (A bare "! grep" would not fail a set -e step, so use if/then.)
+          if grep -rq 'CliniverseStoreKit' ios/App/App; then echo "RC BLOCKED: purchase bridge present in generated iOS project"; exit 1; fi
+          if grep -rq 'com\.cliniverse\.ai\.pro' ios/App/App; then echo "RC BLOCKED: PRO product ID present in generated iOS project"; exit 1; fi
+          if grep -q 'CliniverseStoreKit' ios/App/App.xcodeproj/project.pbxproj; then echo "RC BLOCKED: purchase bridge compiled into the App target"; exit 1; fi
       - name: Generate branded iOS assets
         script: |
           node scripts/sync-brand-icons.mjs
@@ -139,12 +140,13 @@ workflows:
           node scripts/configure-ios-launch-guard.mjs
           grep -q 'CliniverseBridgeViewController' ios/App/App/AppDelegate.swift
           grep -q 'customClass="CliniverseBridgeViewController"' ios/App/App/Base.lproj/Main.storyboard
-      - name: Install native StoreKit bridge
+      - name: Assert no purchase bridge
         script: |
-          ruby scripts/install-ios-storekit-plugin.rb
-          grep -q 'registerPluginInstance(CliniverseStoreKitPlugin())' ios/App/App/AppDelegate.swift
-          grep -q 'com.cliniverse.ai.pro.monthly' ios/App/App/CliniverseStoreKitPlugin.swift
-          grep -q 'CliniverseStoreKitPlugin.swift in Sources' ios/App/App.xcodeproj/project.pbxproj
+          # Narrow release: learning and simulation only. No StoreKit bridge, no product ID.
+          # (A bare "! grep" would not fail a set -e step, so use if/then.)
+          if grep -rq 'CliniverseStoreKit' ios/App/App; then echo "RC BLOCKED: purchase bridge present in generated iOS project"; exit 1; fi
+          if grep -rq 'com\.cliniverse\.ai\.pro' ios/App/App; then echo "RC BLOCKED: PRO product ID present in generated iOS project"; exit 1; fi
+          if grep -q 'CliniverseStoreKit' ios/App/App.xcodeproj/project.pbxproj; then echo "RC BLOCKED: purchase bridge compiled into the App target"; exit 1; fi
       - name: Generate branded iOS assets
         script: |
           node scripts/sync-brand-icons.mjs
