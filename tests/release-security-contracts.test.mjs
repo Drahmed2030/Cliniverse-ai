@@ -51,7 +51,7 @@ test('cron routes require Bearer authorization and fail closed', () => {
 test('Apple v1 blocks deferred server APIs before route execution', () => {
   const source = read('proxy.ts')
   assert.match(source, /export function proxy/)
-  assert.match(source, /matcher:\s*'\/api\/:path\*'/)
+  assert.match(source, /matcher:\s*\[[^\]]*'\/api\/:path\*'/)
   assert.match(source, /status:\s*404/)
   assert.match(source, /X-Cliniverse-Release-Gate/)
   for (const path of [
