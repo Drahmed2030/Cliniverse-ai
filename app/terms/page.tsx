@@ -20,11 +20,11 @@ export default function TermsPage() {
         <LegalPageBack />
         <div style={{fontSize:12,fontWeight:800,letterSpacing:'.12em',textTransform:'uppercase',color:'#14b8a6'}}>Cliniverse AI · by NeuraOps</div>
         <h1 style={{fontSize:'clamp(34px,6vw,50px)',lineHeight:1.05,letterSpacing:'-.04em',margin:'14px 0 8px'}}>Terms of Use</h1>
-        <p style={{fontSize:12,color:'#64748b',margin:'0 0 30px'}}>Last updated: September 2, 2026</p>
+        <p style={{fontSize:12,color:'#64748b',margin:'0 0 30px'}}>Last updated: December 17, 2026</p>
 
         <section style={{...sectionStyle,borderColor:'rgba(20,184,166,.28)',background:'rgba(20,184,166,.07)'}}>
           <h2 style={{fontSize:18,margin:'0 0 8px'}}>Purpose of the current release</h2>
-          <p style={{color:'#cbd5e1',lineHeight:1.7,margin:0}}>Cliniverse AI provides clinical learning, simulation and workflow-support tools for healthcare professionals. Educational and simulation outputs are not a substitute for independent professional judgment, local policy, supervision, or emergency medical services.</p>
+          <p style={{color:'#cbd5e1',lineHeight:1.7,margin:0}}>Cliniverse AI provides clinical learning and simulation tools for healthcare professionals and trainees. Educational and simulation outputs are not a substitute for independent professional judgment, local policy, supervision, or emergency medical services.</p>
         </section>
 
         <section style={sectionStyle}>
@@ -34,12 +34,12 @@ export default function TermsPage() {
 
         <section style={sectionStyle}>
           <h2 style={{fontSize:18,margin:'0 0 8px'}}>Accounts</h2>
-          <p style={{color:'#cbd5e1',lineHeight:1.7,margin:0}}>You are responsible for maintaining the security of your account and for information you submit through it. Do not share passwords, authentication links, API keys, or other credentials. Profile information should be accurate and should not be used to falsely represent professional qualifications.</p>
+          <p style={{color:'#cbd5e1',lineHeight:1.7,margin:0}}>You can create an account and sign in with your email address. You are responsible for maintaining the security of your account and for information you submit through it. Do not share passwords, authentication links, or other credentials. Profile information should be accurate and should not be used to falsely represent professional qualifications. You can delete your account at any time in the app: open the Me tab and choose Delete account.</p>
         </section>
 
         <section style={sectionStyle}>
-          <h2 style={{fontSize:18,margin:'0 0 8px'}}>AI and generated content</h2>
-          <p style={{color:'#cbd5e1',lineHeight:1.7,margin:0}}>AI-enabled features can produce incomplete or incorrect outputs. Review relevant clinical sources and apply professional judgment before relying on generated content. Educational ranks, badges and in-product certificates do not represent licensure, board certification, seniority, continuing-medical-education credit, or external accreditation unless Cliniverse AI explicitly identifies a separately verified accreditation.</p>
+          <h2 style={{fontSize:18,margin:'0 0 8px'}}>Educational content and credentials</h2>
+          <p style={{color:'#cbd5e1',lineHeight:1.7,margin:0}}>Content in Cliniverse AI is for learning. Review current clinical sources and apply professional judgment before relying on it in practice. Educational ranks, badges and in-product certificates do not represent licensure, board certification, seniority, continuing-medical-education credit, or external accreditation unless Cliniverse AI explicitly identifies a separately verified accreditation.</p>
         </section>
 
         <section style={sectionStyle}>
@@ -48,8 +48,8 @@ export default function TermsPage() {
         </section>
 
         <section style={sectionStyle}>
-          <h2 style={{fontSize:18,margin:'0 0 8px'}}>Paid features</h2>
-          <p style={{color:'#cbd5e1',lineHeight:1.7,margin:0}}>Cliniverse PRO provides expanded fictional Ward cases, Cardiology Operations, QAPAS workflow simulation, Nexus Learning and Related Evidence for supported simulation templates. It is offered through Apple in-app purchase on iOS. The App Store purchase sheet presents the localized price and renewal terms before confirmation. Subscriptions renew automatically unless cancelled through your Apple account before renewal. Apple handles billing, cancellation and refund requests under its terms. A plan label alone does not grant access. Cliniverse activates PRO only after verifying the StoreKit transaction.</p>
+          <h2 style={{fontSize:18,margin:'0 0 8px'}}>Purchases</h2>
+          <p style={{color:'#cbd5e1',lineHeight:1.7,margin:0}}>This version of Cliniverse AI does not offer purchases or subscriptions.</p>
         </section>
 
         <section style={sectionStyle}>
