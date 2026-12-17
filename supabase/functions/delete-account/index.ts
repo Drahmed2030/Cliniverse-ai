@@ -47,7 +47,6 @@ Deno.serve(async (req: Request) => {
   if (userError || !user) return json(401, { error: "invalid_session" });
 
   const deletions: Array<{ table: string; column: string; value: string }> = [
-    { table: "profiles", column: "id", value: user.id },
     { table: "ecg_competency_attempts", column: "user_id", value: user.id },
     { table: "exam_usage", column: "user_id", value: user.id },
     { table: "case_completions", column: "user_id", value: user.id },
@@ -57,6 +56,10 @@ Deno.serve(async (req: Request) => {
     { table: "user_progress", column: "user_id", value: user.id },
     { table: "feedback", column: "user_id", value: user.id },
     { table: "app_errors", column: "user_id", value: user.id },
+    // Profile goes last: while any earlier step can still fail, the account
+    // stays whole and signed-in, so the user can simply retry. Every step is
+    // an idempotent delete. Auth deletion comes only after all data is gone.
+    { table: "profiles", column: "id", value: user.id },
   ];
 
   for (const deletion of deletions) {
